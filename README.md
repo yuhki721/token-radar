@@ -1,8 +1,8 @@
-# {repo}
+# token-radar
 
 [![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![rank](https://make.fun/badge/token-radar-01/{owner}/{repo}/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![reward](https://make.fun/badge/token-radar-01/{owner}/{repo}/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/yuhki721/token-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/yuhki721/token-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
 A token launch radar. It reads a frozen DefiLlama snapshot of every tracked protocol, picks out protocols that have no token yet (excluding wrapped or staked derivatives, versioned duplicates, bridges, liquid staking and exchanges), and ranks them by an implied value: what the protocol might be worth if it launched a token. Every watchlist protocol is always on the board, followed by the largest rankable protocols below the TVL floor, up to 200 rows. Each row carries a six-step farm plan that uses only what the snapshot knows and never states a yield or a launch date.
 
@@ -23,4 +23,4 @@ node main.ts --input <dir-or-file>
 `scripts/shoot.mjs` regenerates the three screenshots in `screenshots/` and needs a Chromium binary (`node scripts/shoot.mjs [path-to-chromium]`).
 
 ---
-<sub>Entered on [make.fun](https://make.fun/?ref={referral_code}&utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
