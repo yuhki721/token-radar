@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>make.fun entry 署名ページ</title>
+<style>
+  body { font-family: sans-serif; margin: 16px; line-height: 1.5; }
+  pre { white-space: pre-wrap; word-break: break-all; background: #f4f4f4; padding: 12px; border-radius: 8px; font-size: 13px; }
+  button { font-size: 17px; padding: 12px 20px; margin: 8px 0; width: 100%; border-radius: 8px; }
+  textarea { width: 100%; font-size: 13px; }
+  .warn { color: #b00020; font-weight: bold; }
+  .ok { color: #0a7a00; font-weight: bold; }
+</style>
+</head>
+<body>
+<h2>make.fun entry 署名</h2>
+<p>下のメッセージに Phantom で署名します。これは取引（送金）ではなく、メッセージ署名だけです。ガス代もかかりません。</p>
+<p>署名するメッセージ（Phantom の確認画面に表示される文面と一字一句同じか照合してください）：</p>
+<pre id="msg">make.fun entry v1
+Domain: make.fun
+Competition: token-radar-01
+Repo: https://github.com/yuhki721/token-radar
+Commit: eefcdafa13f22f32547a764eccec8c93fbaaa5ec
+Transcripts: 59322b6bc00b222ea27fe148f70bbddf17524135159dbeee4f44cf27d81cb5d6
+Wallet: HtNFwSqSVzGSg4y6nYNNXZxj35EFgoV3wwiYsrZYFAYz
+Nonce: pdeAoWo5jdDOCog4qSJuwfoBeDY6SkId
+Issued At: 2026-12-01T04:03:58.826Z</pre>
+<p>期待するウォレット: <b>HtNFwSqSVzGSg4y6nYNNXZxj35EFgoV3wwiYsrZYFAYz</b>（Phantom の「make.fun」アカウント）</p>
+<p class="warn">署名の期限：2026-12-01 13:13:58 JST まで。過ぎてしまったら Muse に知らせてください（再発行できます）。</p>
+<button id="connect">1. Phantom を接続</button>
+<p id="addr"></p>
+<button id="sign" disabled>2. このメッセージに署名</button>
+<p id="status"></p>
+<p>署名（base58）:</p>
+<textarea id="sig" rows="4" readonly placeholder="署名するとここに表示されます"></textarea>
+<button id="copy" disabled>3. 署名をコピー</button>
+<script>
+const EXPECTED = "HtNFwSqSVzGSg4y6nYNNXZxj35EFgoV3wwiYsrZYFAYz";
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function base58(bytes) {
+  const digits = [0];
+  for (const b of bytes) {
+    let carry = b;
+    for (let i = 0; i < digits.length; i++) { carry += digits[i] << 8; digits[i] = carry % 58; carry = (carry / 58) | 0; }
+    while (carry > 0) { digits.push(carry % 58); carry = (carry / 58) | 0; }
+  }
+  let out = "";
+  for (const b of bytes) { if (b === 0) out += "1"; else break; }
+  return out + digits.reverse().map(d => B58[d]).join("");
+}
+function provider() {
+  if (window.phantom && window.phantom.solana) return window.phantom.solana;
+  if (window.solana && window.solana.isPhantom) return window.solana;
+  return null;
+}
+let pubkey = null;
+document.getElementById("connect").onclick = async () => {
+  const p = provider();
+  const st = document.getElementById("status");
+  if (!p) { st.innerHTML = '<span class="warn">Phantom が見つかりません。このページを Phantom アプリ内のブラウザで開いてください。</span>'; return; }
+  try {
+    const res = await p.connect();
+    pubkey = (res.publicKey || p.publicKey).toString();
+    const a = document.getElementById("addr");
+    if (pubkey === EXPECTED) {
+      a.innerHTML = '接続中: <span class="ok">' + pubkey + '</span>（期待どおりのウォレットです）';
+      document.getElementById("sign").disabled = false;
+    } else {
+      a.innerHTML = '<span class="warn">接続中: ' + pubkey + '<br>期待するウォレットと違います。Phantom で「make.fun」アカウントに切り替えてから接続し直してください。</span>';
+    }
+  } catch (e) { st.textContent = "接続がキャンセルされました: " + e.message; }
+};
+document.getElementById("sign").onclick = async () => {
+  const p = provider();
+  const st = document.getElementById("status");
+  const msg = document.getElementById("msg").textContent;
+  try {
+    const { signature } = await p.signMessage(new TextEncoder().encode(msg), "utf8");
+    const s = base58(signature);
+    document.getElementById("sig").value = s;
+    document.getElementById("copy").disabled = false;
+    st.innerHTML = '<span class="ok">署名できました。下の署名をコピーして Muse に送ってください。</span>';
+  } catch (e) { st.textContent = "署名がキャンセルされました: " + e.message; }
+};
+document.getElementById("copy").onclick = async () => {
+  const t = document.getElementById("sig");
+  t.select();
+  try { await navigator.clipboard.writeText(t.value); document.getElementById("status").textContent = "コピーしました。"; }
+  catch (e) { document.execCommand("copy"); }
+};
+</script>
+</body>
+</html>
