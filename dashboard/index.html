@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+TOKEN LAUNCH RADAR - summary for readers of the source
+
+WHAT IT IS
+A static, offline dashboard that ranks DeFi protocols which do not have a token yet by an
+estimated "implied value if they launched one". Every number is a model estimate derived only
+from one sealed snapshot. They are not prices, forecasts or promises.
+
+DATA
+Input is a sealed snapshot of the DefiLlama public API (protocol list with TVL, 7-day change,
+chains, category, listing date, token id/symbol and market cap). Snapshot as_of date in the dev
+copy: 2026-11-14. Floor: 50,000,000 USD of TVL. Watchlist: 40 protocols, always on the board.
+Board size: up to 200 rows (the dev copy yields 178). The page reads ../data.js, a script that
+sets window.RADAR = {as_of, source, floor_usd, model_version "radar-cat-1", watchlist_size,
+board_size, rows, watchlist (the slug list)}. The page makes no network requests and names no
+network address anywhere in this folder.
+
+VALUATION MODEL (lib/model.ts, version radar-cat-1)
+Comparables are protocols that have a token (market cap above zero) and TVL above zero; the
+multiple is market cap divided by TVL (the snapshot has market cap, not FDV). A distribution
+(n, q25, median, q75, p99, linear interpolation) is built per category (missing category counts
+as Uncategorized) and globally. A category with n of 8 or more uses a shrunk multiple
+used = median*n/(n+8) + globalMedian*8/(n+8); the q25 and q75 shrink the same way. With n below 8
+the global median, q25 and q75 are used. The cap multiple is the category p99 when n is 8 or
+more, else the global p99. Effective multiple = min(used, cap). Implied value =
+max(1, round(TVL * effective multiple * age * stability * concentration)). Low and high use the
+shrunk q25 and q75 with the same haircuts, each at least 1, clamped so low <= implied <= high.
+Haircuts, by whole days from listing to as_of: under 180 days 0.70; 180-364 0.85; 365-1094 1.00;
+1095 or more 1.10; unknown 0.80. Stability by absolute 7-day change in percent: unknown 0.90;
+up to 5 gives 1.00; up to 20 gives 0.90; up to 50 gives 0.80; above 50 gives 0.65. Concentration
+by chain count: 1 chain 0.90; 2-3 chains 1.00; 4 or more 1.05. Multiples are shown to 4 decimals.
+
+BOARD RULES
+Every watchlist slug comes first. Then rankable protocols with TVL below the floor, by TVL
+descending then slug, until 200 rows. Rankable means: no token id, no symbol, no market cap;
+category is not CEX, Bridge, Canonical Bridge, Liquid Staking, Liquid Restaking or Restaked BTC;
+the name does not end in a version marker (V2, v3, 1.5); the name has no whole word wrapped,
+staked or staking; the name does not start with Binance, Coinbase, Bybit, Kraken, Bitget, OKX,
+Bitfinex or Gemini. Rows are sorted by implied value descending, ties by slug.
+
+FARM PLAN
+Six steps per protocol from a category template (lending, DEX, yield, generic): dedicated
+wallet, core action, small weekly action, hold for 60 / 45 / 30 days by protocol age (45 if the
+age is unknown), watch official announcements only, keep a log and unwind. No yields or launch
+dates are stated.
+
+HOW TO USE THE PAGE
+Board: search by name or slug, filter by category and chain, tick watchlist only, and sort by
+implied value, TVL or 7-day change. The filters are stored in the address hash, for example
+#/?cat=Lending&chain=Ethereum&q=, so a view can be linked. Click a row (or its name) for the
+detail view at #/p/slug: headline estimate and range, the basis table with a reason for each
+haircut, and the full farm plan. The Method section below the board repeats the model.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <h1>Token Launch Radar</h1>
+  <p id="meta" class="meta"></p>
+  <p id="counts" class="meta"></p>
+  <p class="note">These are model estimates derived from one snapshot, not prices or promises. <a href="#method">How the estimate works</a></p>
+</header>
+<main id="view"></main>
+<section id="method" class="method"></section>
+<footer id="foot" class="foot"></footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
